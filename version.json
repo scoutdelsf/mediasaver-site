@@ -1,6 +1,6 @@
 {
   "website": {
-    "version": "0.2.8",
+    "version": "0.3.1",
     "status": "beta"
   },
   "application": {
@@ -21,5 +21,12 @@
       "latestVersion": "1.4.4",
       "testBaselineVersion": "1.4.4"
     }
+  },
+  "upcomingRelease": {
+    "version": "2.2.6",
+    "status": "awaiting_release_asset",
+    "tag": "v2.2.6",
+    "expectedAsset": "MediaSaver-Windows-FirstInstall-v2.2.6.zip",
+    "notes": "New first-install package includes latest 3 Facebook Stories, media ID deduplication and image previews. Keep Beta 3 download until this file is actually attached to the v2.2.6 GitHub Release."
   }
 }
