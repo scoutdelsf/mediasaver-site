@@ -254,7 +254,7 @@ footer{
 
   <section class="hero">
     <h1 tabindex="-1">Windows 安裝與更新</h1>
-    <p>Windows 10／11・Chrome｜Windows Beta 3</p>
+    <p>Windows 10／11・Chrome｜MediaSaver v2.2.6（新版首次安裝）</p>
     <div class="actions">
       <a class="btn primary" href="#install">開始安裝</a>
       <a class="btn" href="#version" data-open-panel="version">檢查安裝狀態</a>
@@ -638,10 +638,10 @@ footer{
 <script>
 "use strict";
 
-const FALLBACK_SITE_VERSION = "0.3.0";
+const FALLBACK_SITE_VERSION = "0.3.1";
 const MS_CHANNEL = "MEDIASAVER_INSTALL_CENTER_V1";
 const WINDOWS_RELEASE_PAGE =
-  "https://github.com/scoutdelsf/mediasaver-site/releases/tag/windows-beta-3";
+  "https://github.com/scoutdelsf/mediasaver-site/releases/tag/v2.2.6";
 
 let extensionCheckId = "";
 let extensionCheckTimer = null;
@@ -823,7 +823,7 @@ async function loadVersionInfo() {
       "applicationVersionStatus",
       released
         ? app.status === "beta"
-          ? "Windows Beta 3（預先發布版）"
+          ? "Windows v2.2.6（預先發布版）"
           : "最新正式發布版本"
         : "目前仍在測試階段"
     );
@@ -864,67 +864,51 @@ async function loadVersionInfo() {
 async function findBeta3Assets() {
   const mainButton = document.getElementById("releaseDownloadLink");
   const quickButton = document.getElementById("quickDownloadLink");
-  const quickStatus = document.getElementById("quickDownloadStatus");
   const fullStatus = document.getElementById("releaseDownloadStatus");
+  const quickStatus = document.getElementById("quickDownloadStatus");
+  const expectedName = "MediaSaver-Windows-FirstInstall-v2.2.6.zip";
+  const expectedPrefix =
+    "https://github.com/scoutdelsf/mediasaver-site/releases/download/v2.2.6/";
 
-  mainButton.href = WINDOWS_RELEASE_PAGE;
-  mainButton.style.display = "inline-block";
-  mainButton.textContent = "查看 Beta 3 完整安裝包";
-
-  quickButton.href = WINDOWS_RELEASE_PAGE;
-  quickButton.style.display = "inline-block";
-  quickButton.textContent = "查看 Beta 3 快速更新包";
-
-  fullStatus.textContent = "Beta 3 已發布。正在查詢實際 ZIP 附件名稱…";
-  quickStatus.textContent = "正在確認 Beta 3 快速更新 ZIP 附件…";
+  // Do not display a broken download link before GitHub actually has the ZIP.
+  mainButton.removeAttribute("href");
+  mainButton.style.display = "none";
+  quickButton.removeAttribute("href");
+  quickButton.style.display = "none";
+  quickStatus.textContent = "v2.2.6 首次安裝包包含 Windows 主程式與 Chrome 外掛，尚未發布獨立快速更新包。";
+  fullStatus.textContent = "正在核對 GitHub v2.2.6 Release 的實際附件…";
 
   try {
     const resp = await fetch(
-      "https://api.github.com/repos/scoutdelsf/mediasaver-site/releases/tags/windows-beta-3",
-      {headers: {Accept: "application/vnd.github+json"}}
+      "https://api.github.com/repos/scoutdelsf/mediasaver-site/releases/tags/v2.2.6",
+      {headers: {Accept: "application/vnd.github+json"}, cache: "no-store"}
     );
+    if (resp.status === 404) {
+      fullStatus.textContent = "v2.2.6 安裝包尚未在 GitHub 發布；目前無法下載。";
+      return;
+    }
     if (!resp.ok) throw Error("GitHub API HTTP " + resp.status);
 
     const release = await resp.json();
     const assets = Array.isArray(release.assets) ? release.assets : [];
-
-    const valid = asset =>
-      typeof asset?.name === "string" &&
-      /\.zip$/i.test(asset.name) &&
-      typeof asset.browser_download_url === "string" &&
-      asset.browser_download_url.startsWith(
-        "https://github.com/scoutdelsf/mediasaver-site/releases/download/windows-beta-3/"
-      );
-
-    const full = assets.find(
-      asset => valid(asset) && /^MediaSaver-Windows-Beta-/i.test(asset.name)
+    const asset = assets.find(a =>
+      a?.name === expectedName &&
+      typeof a.browser_download_url === "string" &&
+      a.browser_download_url === expectedPrefix + expectedName &&
+      a.state === "uploaded"
     );
-    const quick = assets.find(
-      asset => valid(asset) && /QuickUpdate/i.test(asset.name)
-    );
-
-    if (full) {
-      mainButton.href = full.browser_download_url;
-      mainButton.textContent = "下載完整安裝包";
-      fullStatus.textContent = full.name;
-    } else {
-      fullStatus.textContent =
-        "尚未辨識完整安裝 ZIP，請到 GitHub Release 頁確認。";
+    if (!asset) {
+      fullStatus.textContent = "v2.2.6 Release 已建立，但尚未上傳完整 ZIP 安裝包。";
+      return;
     }
-
-    if (quick) {
-      quickButton.href = quick.browser_download_url;
-      quickButton.textContent = "下載快速更新包";
-      quickStatus.textContent = quick.name;
-    } else {
-      quickStatus.textContent =
-        "尚未辨識快速更新 ZIP，請到 GitHub Release 頁確認。";
-    }
-  } catch (_) {
+    mainButton.href = asset.browser_download_url;
+    mainButton.style.display = "inline-block";
+    mainButton.textContent = "下載 v2.2.6 完整安裝包";
     fullStatus.textContent =
-      "附件資訊目前無法自動讀取，請在 GitHub Beta 3 頁面選擇完整安裝包。";
-    quickStatus.textContent =
-      "附件資訊目前無法自動讀取，請在 GitHub Beta 3 頁面選擇 QuickUpdate ZIP。";
+      "GitHub 已發布：" + expectedName + "（約 " +
+      Math.round((Number(asset.size)||0)/1048576) + " MiB）";
+  } catch (error) {
+    fullStatus.textContent = "GitHub 附件檢查失敗，請稍後重新整理；不提供未驗證的下載連結。";
   }
 }
 
@@ -1110,7 +1094,8 @@ async function inspectInstallFolder() {
   }
 
   const extensionFiles = [
-    "manifest.json", "background.js", "content.js", "site-bridge.js"
+    "manifest.json", "background.js", "content.js", "site-bridge.js",
+    "stories.js", "story-core.js", "folder-button.js"
   ];
   const tools = [
     "MediaSaverHost.exe", "yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe"
@@ -1202,7 +1187,7 @@ async function inspectInstallFolder() {
     }
 
     const installerNames = [
-      "安裝固定id授權.ps1", "開始安裝.cmd", "setup.ps1"
+      "Install-MediaSaver.ps1", "Prepare-Host-v2.2.6.ps1", "開始安裝.cmd", "setup.ps1"
     ];
     const installer = directories.find(directory =>
       installerNames.some(name => directory.files.has(name))
@@ -1256,10 +1241,10 @@ document.getElementById("chooseFolderButton")
 
 const steps = [
   {
-    title: "下載官方 Windows Beta 安裝包",
+    title: "下載 MediaSaver v2.2.6 Windows 安裝包",
     short: "下載",
     body:
-      "使用下方按鈕下載完整安裝 ZIP。檔案來源為本專案 GitHub Releases；尚未完成下載前請勿繼續安裝。",
+      "使用下方按鈕下載 v2.2.6 完整安裝 ZIP。網站只在 GitHub Release 真正有附件時才顯示下載按鈕。",
     action: "download"
   },
   {
