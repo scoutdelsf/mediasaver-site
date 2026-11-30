@@ -1,32 +1,28 @@
 {
   "website": {
-    "version": "0.3.1",
+    "version": "0.3.2",
     "status": "beta"
   },
   "application": {
-    "latestVersion": "1.0.0-beta.3",
+    "latestVersion": "2.2.6",
     "status": "beta",
-    "releaseDate": "2026-10-20",
-    "releasePage": "https://github.com/scoutdelsf/mediasaver-site/releases/tag/windows-beta-3",
-    "downloadUrl": "",
-    "sha256": "",
+    "releaseDate": "2026-11-30",
+    "releasePage": "https://github.com/scoutdelsf/mediasaver-site/releases/tag/v2.2.6",
+    "downloadUrl": "https://github.com/scoutdelsf/mediasaver-site/releases/download/v2.2.6/MediaSaver-Windows-FirstInstall-v2.2.6.zip",
+    "sha256": "1e97b8e67840e1e648004b788e42ee81812f7196ba6fb5824e0da76bcd6ddbc5",
     "changelog": [
-      "提供 Beta 3 完整安裝與快速更新雙入口",
-      "快速更新僅替換 MediaSaverHost，保留其他元件和既有 Chrome ID",
-      "Windows 資料夾開啟功能已修正，精準進入 Downloads\\MediaSaver"
+      "v2.2.6｜Facebook 限動影片及照片在下載清單顯示預覽圖片；影片優先取得現有預覽來源，並在可行時擷取影片影格",
+      "v2.2.5｜限動清單只保留最新三則，依最後觀看順序顯示；同媒體 ID 去重",
+      "v2.2.4｜改善限動影音下載完成狀態、FFmpeg 合併進度及開啟下載資料夾",
+      "v2.2.3｜修正限動偵測核心：配對可確認的影片 ID 與目前畫面的照片，降低誤抓預載媒體",
+      "本次提供新朋友完整安裝 ZIP，包含 Chrome 擴充功能、Windows Native Messaging 主程式與影音工具；目前尚未提供 v2.2.6 獨立快速更新包",
+      "舊版 Windows Beta 3 仍保留在歷史 Releases；本版本為 Pre-release，尚待 Windows 新電腦首次安裝實測"
     ]
   },
   "components": {
     "chromeExtension": {
-      "latestVersion": "1.4.4",
-      "testBaselineVersion": "1.4.4"
+      "latestVersion": "2.2.6",
+      "testBaselineVersion": "2.2.6"
     }
-  },
-  "upcomingRelease": {
-    "version": "2.2.6",
-    "status": "awaiting_release_asset",
-    "tag": "v2.2.6",
-    "expectedAsset": "MediaSaver-Windows-FirstInstall-v2.2.6.zip",
-    "notes": "New first-install package includes latest 3 Facebook Stories, media ID deduplication and image previews. Keep Beta 3 download until this file is actually attached to the v2.2.6 GitHub Release."
   }
 }
