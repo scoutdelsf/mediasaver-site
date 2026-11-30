@@ -884,7 +884,8 @@ async function findBeta3Assets() {
       {headers: {Accept: "application/vnd.github+json"}, cache: "no-store"}
     );
     if (resp.status === 404) {
-      fullStatus.textContent = "v2.2.6 安裝包尚未在 GitHub 發布；目前無法下載。";
+      // Until v2.2.6 is actually published, preserve the known Beta 3 download.
+      await showPreviousWindowsRelease(mainButton, fullStatus);
       return;
     }
     if (!resp.ok) throw Error("GitHub API HTTP " + resp.status);
@@ -898,7 +899,7 @@ async function findBeta3Assets() {
       a.state === "uploaded"
     );
     if (!asset) {
-      fullStatus.textContent = "v2.2.6 Release 已建立，但尚未上傳完整 ZIP 安裝包。";
+      await showPreviousWindowsRelease(mainButton, fullStatus);
       return;
     }
     mainButton.href = asset.browser_download_url;
@@ -908,7 +909,34 @@ async function findBeta3Assets() {
       "GitHub 已發布：" + expectedName + "（約 " +
       Math.round((Number(asset.size)||0)/1048576) + " MiB）";
   } catch (error) {
-    fullStatus.textContent = "GitHub 附件檢查失敗，請稍後重新整理；不提供未驗證的下載連結。";
+    await showPreviousWindowsRelease(mainButton, fullStatus);
+  }
+}
+
+// Verify the previous release asset before making it clickable. No guessed URLs.
+async function showPreviousWindowsRelease(button, status) {
+  try {
+    const resp = await fetch(
+      "https://api.github.com/repos/scoutdelsf/mediasaver-site/releases/tags/windows-beta-3",
+      {headers: {Accept: "application/vnd.github+json"}, cache: "no-store"}
+    );
+    if (!resp.ok) throw Error("GitHub API HTTP " + resp.status);
+    const release = await resp.json();
+    const asset = (release.assets || []).find(a =>
+      /^MediaSaver-Windows-Beta-.*\.zip$/i.test(a.name) &&
+      a.state === "uploaded" &&
+      typeof a.browser_download_url === "string" &&
+      a.browser_download_url.startsWith(
+        "https://github.com/scoutdelsf/mediasaver-site/releases/download/windows-beta-3/"
+      )
+    );
+    if (!asset) throw Error("No release ZIP");
+    button.href = asset.browser_download_url;
+    button.textContent = "下載舊版 Beta 3（v2.2.6 尚未發布）";
+    button.style.display = "inline-block";
+    status.textContent = "v2.2.6 首次安裝包正在準備 GitHub 發布；目前提供已發布的 Beta 3。";
+  } catch (_) {
+    status.textContent = "v2.2.6 尚未上傳 GitHub，舊版安裝包也暫時無法查詢。";
   }
 }
 
