@@ -271,14 +271,14 @@ footer{
       <button id="newMode" type="button" class="btn primary"
         role="tab" aria-selected="true">首次安裝</button>
       <button id="updateMode" type="button" class="btn"
-        role="tab" aria-selected="false">快速更新</button>
+        role="tab" aria-selected="false">已安裝者更新說明</button>
     </div>
 
     <div class="card" id="quickUpdate" hidden>
       <h3>已經安裝 MediaSaver？</h3>
       <p>
-        只更新本機主程式，不重新下載 yt-dlp、FFmpeg 或 Chrome 擴充功能，
-        也不改變既有擴充功能 ID。
+        v2.2.6 目前只有完整安裝包，未提供獨立快速更新 ZIP。
+        已安裝者請先備份現有設定、確認下載工作已結束，再依照更新注意事項操作。
       </p>
       <div class="wizard-progress">
         <div id="updateBar" style="width:25%"></div>
@@ -315,7 +315,7 @@ footer{
   <div id="wizardModules" hidden>
     <div class="wizard-inner-card" id="releaseDownload">
       <h3>Windows 安裝包</h3>
-      <p id="releaseDownloadStatus">尚未查詢 GitHub 發布資訊。</p>
+      <p id="releaseDownloadStatus">正在確認 v2.2.6 GitHub 下載附件。</p>
       <a id="releaseDownloadLink" class="btn primary"
         style="display:none;margin-top:14px"
         target="_blank" rel="noopener noreferrer">下載 Windows ZIP 安裝包</a>
@@ -328,15 +328,14 @@ footer{
 
     <div class="wizard-inner-card" id="quickDownload">
       <h3>快速更新 ZIP</h3>
-      <p id="quickDownloadStatus">尚未確認 Beta 3 更新附件。</p>
+      <p id="quickDownloadStatus">v2.2.6 尚未提供獨立快速更新包。</p>
       <a id="quickDownloadLink" class="btn primary"
         style="display:none;margin-top:12px"
         target="_blank" rel="noopener noreferrer">下載快速更新 ZIP</a>
       <p id="quickFallback" style="font-size:13px;margin-top:12px">
-        若無法讀取附件，請從
-        <a href="https://github.com/scoutdelsf/mediasaver-site/releases/tag/windows-beta-3"
-          target="_blank" rel="noopener noreferrer">GitHub Beta 3 發布頁</a>
-        選擇 QuickUpdate ZIP。
+        最新 v2.2.6 只有完整安裝 ZIP；請勿使用 Beta 3 QuickUpdate 覆蓋新版。
+        <a href="https://github.com/scoutdelsf/mediasaver-site/releases/tag/v2.2.6"
+          target="_blank" rel="noopener noreferrer">查看 v2.2.6 發布頁</a>。
       </p>
     </div>
 
@@ -363,13 +362,13 @@ footer{
         <div class="card">
           <h3>網站頁面版本</h3>
           <div id="websiteLatestVersion"
-            style="font-size:30px;font-weight:800;color:#60a5fa">v0.3.0</div>
+            style="font-size:30px;font-weight:800;color:#60a5fa">v0.3.2</div>
           <p id="websiteVersionStatus">尚未讀取 version.json。</p>
         </div>
         <div class="card">
           <h3>MediaSaver 安裝包發布版本</h3>
           <div id="applicationLatestVersion"
-            style="font-size:30px;font-weight:800;color:#60a5fa">尚未讀取</div>
+            style="font-size:30px;font-weight:800;color:#60a5fa">v2.2.6</div>
           <p id="applicationVersionStatus">選擇 Windows 後取得發布資訊。</p>
         </div>
       </div>
@@ -638,7 +637,7 @@ footer{
 <script>
 "use strict";
 
-const FALLBACK_SITE_VERSION = "0.3.1";
+const FALLBACK_SITE_VERSION = "0.3.2";
 const MS_CHANNEL = "MEDIASAVER_INSTALL_CENTER_V1";
 const WINDOWS_RELEASE_PAGE =
   "https://github.com/scoutdelsf/mediasaver-site/releases/tag/v2.2.6";
@@ -858,10 +857,10 @@ async function loadVersionInfo() {
     setText("versionError", "無法讀取 version.json：" + error.message);
   }
 
-  await findBeta3Assets();
+  await findCurrentReleaseAssets();
 }
 
-async function findBeta3Assets() {
+async function findCurrentReleaseAssets() {
   const mainButton = document.getElementById("releaseDownloadLink");
   const quickButton = document.getElementById("quickDownloadLink");
   const fullStatus = document.getElementById("releaseDownloadStatus");
@@ -875,7 +874,7 @@ async function findBeta3Assets() {
   mainButton.style.display = "none";
   quickButton.removeAttribute("href");
   quickButton.style.display = "none";
-  quickStatus.textContent = "v2.2.6 首次安裝包包含 Windows 主程式與 Chrome 外掛，尚未發布獨立快速更新包。";
+  quickStatus.textContent = "v2.2.6 已發布完整安裝包；尚未提供獨立快速更新 ZIP。";
   fullStatus.textContent = "正在核對 GitHub v2.2.6 Release 的實際附件…";
 
   try {
@@ -1428,27 +1427,18 @@ document.getElementById("guideNext").onclick = () => {
 
 const updateSteps = [
   {
-    title: "下載快速更新包",
-    body:
-      "下載 Beta 3 的 QuickUpdate ZIP。僅含新版 MediaSaverHost 與更新指令碼，不需重新下載 yt-dlp、FFmpeg。",
+    title: "確認版本與備份",
+    body: "先到「版本檢查」確認目前擴充功能版本，完成下載作業。v2.2.6 尚未提供獨立快速更新 ZIP，請備份原安裝資料夾。",
+    action: "verify"
+  },
+  {
+    title: "下載 v2.2.6 完整包",
+    body: "從 GitHub v2.2.6 Release 下載完整安裝 ZIP，解壓縮至固定位置。不要使用舊版 Beta 3 QuickUpdate 覆蓋新版。",
     action: "download"
   },
   {
-    title: "解壓縮並關閉 Chrome",
-    body:
-      "將 ZIP 完整解壓縮到任意資料夾。關閉 Chrome，確認沒有正在進行的 MediaSaver 下載。",
-    action: "none"
-  },
-  {
-    title: "執行快速更新",
-    body:
-      "雙擊解壓縮資料夾中的「快速更新MediaSaver.cmd」，等待 UPDATE SUCCESS。無需重新執行「開始安裝.cmd」，也不需變更擴充功能 ID。",
-    action: "none"
-  },
-  {
-    title: "重新開啟並測試",
-    body:
-      "重新開啟 Chrome，測試影片解析、MP4／MP3／JPEG 下載及開啟 Downloads\\MediaSaver。若需診斷，展開下方版本檢查。",
+    title: "更新與測試",
+    body: "依完整安裝包說明確認 Windows Native Messaging 設定與 Chrome 外掛載入位置，重新啟動 Chrome 後測試影片下載與限動預覽圖片。",
     action: "verify"
   }
 ];
@@ -1460,7 +1450,7 @@ const quickModule = document.getElementById("quickDownload");
 function renderUpdate() {
   const step = updateSteps[updateStep];
 
-  moduleParking.appendChild(quickModule);
+  moduleParking.append(quickModule, releaseModule);
   updateArea.replaceChildren();
 
   const heading = document.createElement("h3");
@@ -1469,7 +1459,7 @@ function renderUpdate() {
   paragraph.textContent = step.body;
   updateArea.append(heading, paragraph);
 
-  if (step.action === "download") updateArea.appendChild(quickModule);
+  if (step.action === "download") updateArea.appendChild(releaseModule);
 
   if (step.action === "verify") {
     const button = document.createElement("button");
